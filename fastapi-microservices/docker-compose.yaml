@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres
+    container_name: database
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: blogdb
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  auth-service:
+    container_name: auth-service
+    build: ./auth-service
+    depends_on:
+      - db
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+
+  blog-service:
+    container_name: blog-service
+    build: ./blog-service
+    depends_on:
+      - db
+      - auth-service
+    env_file:
+      - .env
+    ports:
+      - "8001:8001"
+
+  frontend:
+    container_name: frontend
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - auth-service
+      - blog-service
+
+volumes:
+  db-data:
